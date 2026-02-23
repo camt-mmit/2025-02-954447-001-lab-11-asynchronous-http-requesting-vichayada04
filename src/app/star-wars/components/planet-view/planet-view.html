@@ -1,0 +1,68 @@
+<hr />
+<dl class="_data-view">
+  <dt>Name</dt>
+  <dd>
+    <a [routerLink]="['../']" [relativeTo]="moduleRoute()" class="app-cmp-link _title-link">
+      {{ data().name }}
+    </a>
+  </dd>
+
+  <dt>Climate</dt>
+  <dd>{{ data().climate }}</dd>
+
+  <dt>Terrain</dt>
+  <dd>{{ data().terrain }}</dd>
+
+  <dt>Population</dt>
+  <dd>{{ data().population }}</dd>
+
+  <dt>Diameter</dt>
+  <dd>{{ data().diameter }} km</dd>
+
+  <dt>Surface Water</dt>
+  <dd>{{ data().surface_water }}{{ data().surface_water !== 'unknown' ? '%' : '' }}</dd>
+
+  <dt>Residents</dt>
+  <dd>
+    @if (residentsResource.hasValue()) {
+      @if (residentsResource.value().length > 0) {
+        <ul class="data-grid">
+          @for (person of residentsResource.value(); track person.url) {
+            <li>
+              <a [routerLink]="['/star-wars/people', person.url | extractId]" class="app-cmp-link">
+                • {{ person.name }}
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <span>None</span>
+      }
+    } @else if (residentsResource.isLoading()) {
+      <span class="_status-loading">Loading residents...</span>
+    }
+  </dd>
+
+  <dt>Films</dt>
+  <dd>
+    @if (filmsResource.hasValue()) {
+      <ul class="data-grid">
+        @for (film of filmsResource.value(); track film.url) {
+          <li>
+            <a [routerLink]="['/star-wars/films', film.url | extractId]" class="app-cmp-link">
+              [{{ film.title }}]
+            </a>
+          </li>
+        }
+      </ul>
+    } @else if (filmsResource.isLoading()) {
+      <span class="_status-loading">Loading films...</span>
+    }
+  </dd>
+
+  <dt>Created</dt>
+  <dd>{{ data().created | date: 'longDate' }}</dd>
+
+  <dt>Edited</dt>
+  <dd>{{ data().edited | date: 'longDate' }}</dd>
+</dl>

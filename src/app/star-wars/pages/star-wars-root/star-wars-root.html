@@ -1,0 +1,20 @@
+<nav class="navigation">
+  <ul class="app-cmp-nav">
+    <li routerLinkActive="app-st-active">
+      <a routerLink="./people">
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+        <i class="material-symbols-outlined">group</i>
+        People
+      </a>
+      <a routerLink="films" routerLinkActive="active">
+        <span class="material-icons">movie</span> Films
+      </a>
+
+      <a routerLink="planets" routerLinkActive="active">
+        <span class="material-icons">public</span> Planets
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<router-outlet />
