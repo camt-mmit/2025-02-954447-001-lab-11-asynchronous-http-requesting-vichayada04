@@ -1,35 +1,6 @@
-@use '../../scss/common';
-@use '../../scss/data';
+@use '../../scss/view-component';
 
-:host {
-  @include common.layout-block();
-}
-
-._data-view {
-  @include data.layout-data-view();
-
-  ._title-link {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: var(--app-primary-color);
-    text-decoration: none;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .data-grid {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 0.5rem;
-  }
-}
-
-._status-loading {
-  color: #888;
-  font-style: italic;
-  font-size: 0.9rem;
+._number-data {
+  display: inline-block;
+  width: 15ch;
 }

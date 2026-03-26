@@ -3,7 +3,6 @@ import { extractId } from '../helpers';
 
 @Pipe({
   name: 'extractId',
-  standalone: true, // เพิ่มบรรทัดนี้ครับ
 })
 export class ExtractIdPipe implements PipeTransform {
   transform(value: string | null): string | null {

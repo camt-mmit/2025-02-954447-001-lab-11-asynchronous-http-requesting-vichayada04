@@ -1,47 +1,5 @@
-@use '../../scss/common';
-@use '../../scss/data';
+@use '../../scss/view-component';
 
-:host {
-  @include common.layout-block();
-}
-
-._data-view {
-  @include data.layout-data-view();
-
-  ._title-link {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: var(--app-primary-color);
-    text-decoration: none;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .data-grid {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    // แบ่ง 2 คอลัมน์แบบหน้า Person
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0.5rem;
-  }
-}
-
-._opening-crawl {
-  white-space: pre-wrap;
-  font-style: italic;
-  line-height: 1.6;
-  background: rgba(0, 0, 0, 0.03);
-  padding: 1.5rem;
-  border-left: 4px solid #ffe81f;
-  border-radius: 4px;
-  color: #333;
-  margin-bottom: 1rem;
-}
-
-._status-loading {
-  color: #888;
-  font-style: italic;
+._crawl {
+  height: 320px;
 }

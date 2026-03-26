@@ -54,4 +54,3 @@ export interface Planet extends ResourceItem {
   readonly residents: readonly string[]; // An array of People URL Resources that live on this planet.
   readonly films: readonly string[]; // An array of Film URL Resources that this planet has appeared in.
 }
-

@@ -10,11 +10,10 @@ import {
 import { FormField, disabled, form, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { PlanetsList } from '../../components/planets-list/planets-list';
-import { planetsListResource, purnEmptyProperties } from '../../helpers';
+import { ResultsListParams, planetsListResource, purnEmptyProperties } from '../../helpers';
 
 @Component({
   selector: 'app-planets-list-page',
-  standalone: true,
   imports: [PlanetsList, FormField, RouterLink, DecimalPipe],
   templateUrl: './planets-list-page.html',
   styleUrl: './planets-list-page.scss',
@@ -24,13 +23,10 @@ export class PlanetsListPage {
   readonly search = input<string>();
   readonly page = input<string>();
 
-  protected readonly params = computed(
-    () =>
-      ({
-        search: this.search() ?? '',
-        page: this.page() ?? '',
-      }) as const,
-  );
+  private readonly params = computed<Required<ResultsListParams>>(() => ({
+    search: this.search() ?? '',
+    page: this.page() ?? '',
+  }));
 
   protected readonly resource = planetsListResource(() =>
     purnEmptyProperties(this.params()),
@@ -40,7 +36,7 @@ export class PlanetsListPage {
 
   protected readonly previousPage = computed(() =>
     this.resource.hasValue() && this.resource.value().previous
-      ? new URL(this.resource.value().previous!).searchParams.get('page') || '1'
+      ? new URL(this.resource.value().previous!).searchParams.get('page')
       : null,
   );
 
@@ -71,9 +67,7 @@ export class PlanetsListPage {
   }
 
   protected clearSearch(): void {
-    void this.router.navigate([], {
-      queryParams: { search: null, page: null },
-      replaceUrl: true,
-    });
+    this.form.search().value.set('');
+    this.onSearch();
   }
 }

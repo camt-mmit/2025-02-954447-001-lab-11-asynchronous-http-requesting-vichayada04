@@ -10,11 +10,10 @@ import {
 import { FormField, disabled, form, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { FilmsList } from '../../components/films-list/films-list';
-import { filmsListResource, purnEmptyProperties } from '../../helpers';
+import { ResultsListParams, filmsListResource, purnEmptyProperties } from '../../helpers';
 
 @Component({
   selector: 'app-films-list-page',
-  standalone: true,
   imports: [FilmsList, FormField, RouterLink, DecimalPipe],
   templateUrl: './films-list-page.html',
   styleUrl: './films-list-page.scss',
@@ -24,13 +23,10 @@ export class FilmsListPage {
   readonly search = input<string>();
   readonly page = input<string>();
 
-  protected readonly params = computed(
-    () =>
-      ({
-        search: this.search() ?? '',
-        page: this.page() ?? '',
-      }) as const,
-  );
+  private readonly params = computed<Required<ResultsListParams>>(() => ({
+    search: this.search() ?? '',
+    page: this.page() ?? '',
+  }));
 
   protected readonly resource = filmsListResource(() =>
     purnEmptyProperties(this.params()),
@@ -40,7 +36,7 @@ export class FilmsListPage {
 
   protected readonly previousPage = computed(() =>
     this.resource.hasValue() && this.resource.value().previous
-      ? new URL(this.resource.value().previous!).searchParams.get('page') || '1'
+      ? new URL(this.resource.value().previous!).searchParams.get('page')
       : null,
   );
 
@@ -68,7 +64,7 @@ export class FilmsListPage {
           replaceUrl: true,
         }),
     );
-  } // ปิด onSearch
+  }
 
   protected clearSearch(): void {
     this.form.search().value.set('');

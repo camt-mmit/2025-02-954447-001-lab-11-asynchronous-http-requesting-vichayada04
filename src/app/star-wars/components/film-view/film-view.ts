@@ -1,33 +1,89 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, resource } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Resource,
+  effect,
+  input,
+  linkedSignal,
+} from '@angular/core';
+import {
+  FieldContext,
+  applyEach,
+  createManagedMetadataKey,
+  form,
+  metadata,
+} from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { fetchResource } from '../../helpers';
 import { ExtractIdPipe } from '../../pipes/extract-id-pipe';
+import { SearchUrlPipe } from '../../pipes/search-url-pipe';
 import { Film, Person, Planet } from '../../types';
+import { OpeningCrawl } from '../opening-crawl/opening-crawl';
 
 @Component({
   selector: 'app-film-view',
-  standalone: true,
-  imports: [RouterLink, DatePipe, ExtractIdPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, ExtractIdPipe, OpeningCrawl, SearchUrlPipe],
   templateUrl: './film-view.html',
   styleUrl: './film-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-// ... (ส่วนบนเหมือนเดิม) ...
 export class FilmView {
   readonly data = input.required<Film>();
   readonly moduleRoute = input.required<ActivatedRoute>();
 
-  protected readonly charactersResource = resource({
-    params: () => this.data().characters,
-    loader: async ({ params, abortSignal }) =>
-      await Promise.all(params.map(async (url) => await fetchResource<Person>(url, abortSignal))),
-  }).asReadonly();
+  protected readonly characterResourceKey = createManagedMetadataKey<
+    Resource<Person | undefined>,
+    FieldContext<string>
+  >((ctx) => {
+    const resource = httpResource<Person>(() => ctx()!.value());
 
-  // ต้องมีส่วนนี้เพื่อให้ Planets แสดงผล
-  protected readonly planetsResource = resource({
-    params: () => this.data().planets,
-    loader: async ({ params, abortSignal }) =>
-      await Promise.all(params.map(async (url) => await fetchResource<Planet>(url, abortSignal))),
-  }).asReadonly();
+    const guardEffectRef = effect((onCleanup) => {
+      ctx()!.fieldTree();
+
+      onCleanup(() => {
+        guardEffectRef.destroy();
+        resource.destroy();
+      });
+    });
+
+    return resource.asReadonly();
+  });
+
+  protected readonly planetResourceKey = createManagedMetadataKey<
+    Resource<Planet | undefined>,
+    FieldContext<string>
+  >((ctx) => {
+    const resource = httpResource<Planet>(() => ctx()!.value());
+
+    const guardEffectRef = effect((onCleanup) => {
+      ctx()!.fieldTree();
+
+      onCleanup(() => {
+        guardEffectRef.destroy();
+        resource.destroy();
+      });
+    });
+
+    return resource.asReadonly();
+  });
+
+  protected readonly form = form(
+    linkedSignal(
+      () =>
+        ({
+          characters: this.data().characters,
+          planets: this.data().planets,
+        }) as const,
+    ),
+    (path) => {
+      applyEach(path.characters, (eachPath) => {
+        metadata(eachPath, this.characterResourceKey, (ctx) => ctx);
+      });
+
+      applyEach(path.planets, (eachPath) => {
+        metadata(eachPath, this.planetResourceKey, (ctx) => ctx);
+      });
+    },
+  );
 }

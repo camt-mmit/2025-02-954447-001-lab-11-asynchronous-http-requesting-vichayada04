@@ -1,7 +1,7 @@
 <header>
   <form (submit)="$event.preventDefault()" (submit)="onSearch()">
     <fieldset [disabled]="form().disabled()" class="_search-fieldset">
-      <input type="text" [formField]="form.search" placeholder="Search Films" aria-label="Search" />
+      <input type="text" [formField]="form.search" placeholder="Search" aria-label="Search" />
 
       <button type="button" class="app-cmp-button app-cl-warn" (click)="clearSearch()">
         <i class="material-symbols-outlined">close</i>
@@ -12,8 +12,8 @@
   <nav class="_page-navigation">
     <span>
       @if (resource.hasValue()) {
-        <b>No. of items: </b>
-        <span class="app-cl-number">{{ resource.value().count | number }}</span>
+        <b>No. of items: </b
+        ><span class="app-cl-number">{{ resource.value().count | number }}</span>
       } @else if (resource.error()) {
         <b class="_status-warning">Error</b>
       } @else if (resource.isLoading()) {
@@ -31,7 +31,7 @@
           replaceUrl
           aria-label="Previous Page"
         >
-          <i class="material-symbols-outlined">chevron_left</i>
+          <i class="material-symbols-outlined">chevron_backward</i>
         </a>
       </li>
       <li>
@@ -42,7 +42,7 @@
           replaceUrl
           aria-label="Next Page"
         >
-          <i class="material-symbols-outlined">chevron_right</i>
+          <i class="material-symbols-outlined">chevron_forward</i>
         </a>
       </li>
     </ul>
@@ -51,6 +51,6 @@
 
 @if (resource.hasValue()) {
   <app-films-list [data]="resource.value().results" />
-} @else if (resource.error()) {
-  <p class="_error-message">Something went wrong...</p>
+} @else if (resource.error(); as error) {
+  <p class="_error-message">{{ error.message }}</p>
 }

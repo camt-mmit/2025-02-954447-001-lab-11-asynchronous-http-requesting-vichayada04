@@ -1,10 +1,8 @@
 @if (data().length > 0) {
   <ul class="_data-list">
-    @for (item of data(); track item.url) {
+    @for (item of data(); track item) {
       <li>
-        <a [routerLink]="['/', 'star-wars', 'films', item.url | extractId]">
-          {{ item.title }}
-        </a>
+        <a [routerLink]="item.url | extractId">{{ item.title }}</a>
       </li>
     }
   </ul>
